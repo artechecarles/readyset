@@ -29,7 +29,6 @@ Requisits: Node.js 20.19+ o 22.12+ i npm.
 npm install      # Instal·la les dependències
 npm start        # Servidor de desenvolupament a http://localhost:4200
 npm run build    # Build de producció a dist/readyset
-npm test         # Tests unitaris (Karma + Jasmine)
 ```
 
 ## Estructura
