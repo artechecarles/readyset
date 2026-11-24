@@ -17,10 +17,17 @@ export interface NavItem {
   readonly label: string;
   readonly path: string;
   readonly icon: IconName;
+  /** Only visible to users with the manager role. */
+  readonly managerOnly?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Recursos', path: `/${AppPath.resources}`, icon: 'grid' },
   { label: 'Les meves reserves', path: `/${AppPath.myBookings}`, icon: 'calendar-check' },
-  { label: 'Aprovacions', path: `/${AppPath.approvals}`, icon: 'check-circle' },
+  {
+    label: 'Aprovacions',
+    path: `/${AppPath.approvals}`,
+    icon: 'check-circle',
+    managerOnly: true,
+  },
 ];

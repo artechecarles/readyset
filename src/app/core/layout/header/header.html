@@ -15,4 +15,16 @@
   }
 </nav>
 
-<span class="header__badge">Entorn de proves</span>
+<div class="role-switcher" role="group" aria-label="Canvia el tipus d’usuari">
+  @for (role of roles; track role) {
+    <button
+      type="button"
+      class="role-switcher__option"
+      [class.is-active]="session.currentUser().role === role"
+      [attr.aria-pressed]="session.currentUser().role === role"
+      (click)="session.switchRole(role)"
+    >
+      {{ roleLabels[role] }}
+    </button>
+  }
+</div>

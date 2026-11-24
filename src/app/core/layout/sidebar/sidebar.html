@@ -17,7 +17,7 @@
 <nav class="sidebar__nav" aria-label="Navegació principal">
   <p class="sidebar__section-title">Espai de treball</p>
   <ul class="nav-list">
-    @for (item of navItems; track item.path) {
+    @for (item of navItems(); track item.path) {
       <li>
         <a
           class="nav-link"
@@ -35,10 +35,10 @@
 
 <div class="sidebar__footer">
   <div class="user">
-    <span class="user__avatar" aria-hidden="true">UD</span>
+    <span class="user__avatar" aria-hidden="true">{{ initials() }}</span>
     <span class="user__info">
-      <span class="user__name">Usuari de demostració</span>
-      <span class="user__role">Empleat</span>
+      <span class="user__name">{{ user().name }}</span>
+      <span class="user__role">{{ roleLabels[user().role] }}</span>
     </span>
   </div>
 </div>

@@ -50,15 +50,37 @@
   text-overflow: ellipsis;
 }
 
-.header__badge {
+.role-switcher {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
   margin-left: auto;
-  padding: 2px var(--space-2);
-  font-size: var(--font-size-xs);
+  padding: 2px;
+  background: var(--color-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.role-switcher__option {
+  padding: 4px var(--space-3);
+  font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--color-text-muted);
-  white-space: nowrap;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.role-switcher__option:hover {
+  color: var(--color-text);
+}
+
+.role-switcher__option.is-active {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 900px) {
