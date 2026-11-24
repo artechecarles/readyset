@@ -60,3 +60,6 @@ desktop.ini
 *.tmp
 *.swp
 *~
+
+# ===== Tests =====
+__screenshots__/

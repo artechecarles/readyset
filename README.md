@@ -12,7 +12,9 @@ Facilitar que els membres d'una empresa puguin:
 
 ## Tecnologia
 
-- Frontend: [Angular](https://angular.dev/)
+- Frontend: [Angular 20](https://angular.dev/) (standalone components, signals, Angular Router, RxJS, Reactive Forms)
+- TypeScript en mode estricte
+- CSS modern sense frameworks addicionals
 - Control de versions: Git
 
 ## Estat
@@ -21,4 +23,24 @@ Facilitar que els membres d'una empresa puguin:
 
 ## Posada en marxa
 
-Les instruccions d'instal·lació i execució s'afegiran quan es generi el projecte Angular.
+Requisits: Node.js 20.19+ o 22.12+ i npm.
+
+```bash
+npm install      # Instal·la les dependències
+npm start        # Servidor de desenvolupament a http://localhost:4200
+npm run build    # Build de producció a dist/readyset
+npm test         # Tests unitaris (Karma + Jasmine)
+```
+
+## Estructura
+
+```
+src/app/
+├── core/
+│   ├── layout/        # App shell, sidebar i header
+│   └── navigation/    # Rutes de l'aplicació i elements del menú
+├── features/          # Una carpeta per apartat (recursos, reserves, aprovacions)
+└── shared/ui/         # Components de presentació reutilitzables
+```
+
+La interfície és en català; el codi (components, serveis, interfícies i variables) és en anglès.

@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="header__menu"
+  aria-label="Obre el menú"
+  (click)="menuToggled.emit()"
+>
+  <app-icon name="menu" />
+</button>
+
+<nav class="breadcrumb" aria-label="Ruta de navegació">
+  <span class="breadcrumb__root">ReadySet</span>
+  @if (pageTitle(); as title) {
+    <app-icon class="breadcrumb__separator" name="chevron-right" [size]="14" />
+    <span class="breadcrumb__current" aria-current="page">{{ title }}</span>
+  }
+</nav>
+
+<span class="header__badge">Entorn de proves</span>

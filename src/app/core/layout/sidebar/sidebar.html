@@ -1,0 +1,44 @@
+<div class="sidebar__brand">
+  <a class="brand" routerLink="/" aria-label="ReadySet, inici">
+    <span class="brand__logo" aria-hidden="true">R</span>
+    <span class="brand__name">ReadySet</span>
+  </a>
+
+  <button
+    type="button"
+    class="sidebar__close"
+    aria-label="Tanca el menú"
+    (click)="closeRequested.emit()"
+  >
+    <app-icon name="close" />
+  </button>
+</div>
+
+<nav class="sidebar__nav" aria-label="Navegació principal">
+  <p class="sidebar__section-title">Espai de treball</p>
+  <ul class="nav-list">
+    @for (item of navItems; track item.path) {
+      <li>
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          <app-icon [name]="item.icon" [size]="17" />
+          <span>{{ item.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>
+
+<div class="sidebar__footer">
+  <div class="user">
+    <span class="user__avatar" aria-hidden="true">UD</span>
+    <span class="user__info">
+      <span class="user__name">Usuari de demostració</span>
+      <span class="user__role">Empleat</span>
+    </span>
+  </div>
+</div>

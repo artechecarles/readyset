@@ -1,0 +1,22 @@
+<app-sidebar class="shell__sidebar" [open]="sidebarOpen()" (closeRequested)="closeSidebar()" />
+
+@if (sidebarOpen()) {
+  <div class="shell__backdrop" aria-hidden="true" (click)="closeSidebar()"></div>
+}
+
+<div class="shell__body">
+  <app-header [pageTitle]="page()?.heading ?? null" (menuToggled)="toggleSidebar()" />
+
+  <main class="shell__main" id="main-content">
+    <div class="shell__content">
+      @if (page(); as page) {
+        <header class="page-heading">
+          <h1 class="page-heading__title">{{ page.heading }}</h1>
+          <p class="page-heading__description">{{ page.description }}</p>
+        </header>
+      }
+
+      <router-outlet />
+    </div>
+  </main>
+</div>
