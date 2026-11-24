@@ -1,0 +1,62 @@
+# ===== Dependències =====
+node_modules/
+/bower_components
+
+# ===== Builds i sortides =====
+/dist/
+/tmp/
+/out-tsc/
+/bazel-out/
+/coverage/
+/.nyc_output/
+
+# ===== Angular / caché =====
+/.angular/cache
+.angular/
+.sass-cache/
+/connect.lock
+/libpeerconnection.log
+testem.log
+/typings
+
+# ===== Entorns i secrets =====
+.env
+.env.*
+!.env.example
+*.local
+/src/environments/environment.local.ts
+/src/environments/environment.*.local.ts
+*.pem
+*.key
+
+# ===== Logs =====
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# ===== IDEs i editors =====
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# ===== Sistema operatiu =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Temporals =====
+*.tmp
+*.swp
+*~
