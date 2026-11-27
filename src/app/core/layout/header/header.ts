@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { SessionService } from '../../session/session.service';
 import { USER_ROLE_LABELS, UserRole } from '../../session/user';
 import { Icon } from '../../../shared/ui/icon/icon';
+import { DemoControls } from '../demo-controls/demo-controls';
 
 @Component({
   selector: 'app-header',
-  imports: [Icon],
+  imports: [Icon, DemoControls],
   templateUrl: './header.html',
   styleUrl: './header.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

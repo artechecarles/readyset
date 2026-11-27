@@ -19,6 +19,8 @@ export interface NavItem {
   readonly icon: IconName;
   /** Only visible to users with the manager role. */
   readonly managerOnly?: boolean;
+  /** Shows the number of pending requests next to the label. */
+  readonly showsPendingCount?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -29,5 +31,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: `/${AppPath.approvals}`,
     icon: 'check-circle',
     managerOnly: true,
+    showsPendingCount: true,
   },
 ];

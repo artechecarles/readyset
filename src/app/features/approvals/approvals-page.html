@@ -1,0 +1,127 @@
+@if (!session.isManager()) {
+  <app-empty-state
+    icon="check-circle"
+    title="Accés restringit"
+    description="Només els responsables poden aprovar reserves. Canvia a «Responsable» des de la capçalera."
+  />
+} @else if (!counts().ALL) {
+  <app-empty-state
+    icon="check-circle"
+    title="No hi ha sol·licituds pendents"
+    description="Quan un treballador sol·liciti una reserva, apareixerà aquí per revisar-la."
+  />
+} @else {
+  <div class="toolbar">
+    <p class="summary">
+      <strong class="tabular">{{ counts().ALL }}</strong>
+      {{ counts().ALL === 1 ? 'sol·licitud pendent' : 'sol·licituds pendents' }} de revisar.
+      Aprovar-les torna a comprovar la disponibilitat amb les reserves ja aprovades.
+    </p>
+
+    <div class="filters" role="group" aria-label="Filtra les sol·licituds">
+      @for (option of filterOptions; track option.value) {
+        <button
+          type="button"
+          class="filters__option"
+          [class.is-active]="filter() === option.value"
+          [attr.aria-pressed]="filter() === option.value"
+          (click)="filter.set(option.value)"
+        >
+          {{ option.label }}
+          <span class="filters__count">{{ counts()[option.value] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <ul class="list">
+    @for (item of visibleItems(); track item.booking.id) {
+      <li>
+        <app-booking-card
+          [booking]="item.booking"
+          [resource]="item.resource"
+          [when]="item.when"
+          [quantity]="item.quantity"
+          [requester]="item.requester"
+        >
+          <!-- Availability check, shown inside the card -->
+          <div cardDetails class="check" [class.check--conflict]="!!item.conflict">
+            <app-icon [name]="item.conflict ? 'close' : 'check-circle'" [size]="16" />
+            <div>
+              <strong>{{ item.conflict ? 'No es pot aprovar' : 'Hi ha disponibilitat' }}</strong>
+              @if (item.conflict) {
+                <span>{{ item.conflict }}</span>
+              }
+              @if (item.overlapping.length) {
+                <span>
+                  Reserves aprovades que coincideixen:
+                  @for (other of item.overlapping; track $index; let last = $last) {
+                    {{ other.name }} ({{ other.when }}){{ last ? '' : ', ' }}
+                  }
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Actions -->
+          @if (isConfirming(item, 'approve')) {
+            <ng-container *ngTemplateOutlet="confirmBox; context: { $implicit: item, decision: 'approve' }" />
+          } @else if (isConfirming(item, 'reject')) {
+            <ng-container *ngTemplateOutlet="confirmBox; context: { $implicit: item, decision: 'reject' }" />
+          } @else {
+            <div class="actions-row">
+              <button type="button" class="button" (click)="confirming.set({ id: item.booking.id, decision: 'reject' })">
+                Rebutjar
+              </button>
+              <button
+                type="button"
+                class="button button--primary"
+                [disabled]="!!item.conflict"
+                [attr.title]="item.conflict"
+                (click)="confirming.set({ id: item.booking.id, decision: 'approve' })"
+              >
+                Aprovar
+              </button>
+            </div>
+          }
+        </app-booking-card>
+      </li>
+    } @empty {
+      <app-empty-state
+        icon="search"
+        title="Cap sol·licitud en aquest filtre"
+        description="Prova amb un altre filtre."
+      >
+        <button type="button" class="link-button" (click)="filter.set('ALL')">Mostra-les totes</button>
+      </app-empty-state>
+    }
+  </ul>
+}
+
+<ng-template #confirmBox let-item let-decision="decision">
+  <div class="confirm" [class.confirm--positive]="decision === 'approve'" role="group" aria-label="Confirmació">
+    <p>
+      {{ decision === 'approve' ? 'Aprovar' : 'Rebutjar' }} la sol·licitud de {{ item.requester }}?
+      <span>
+        {{ decision === 'approve' ? 'La reserva quedarà confirmada i ocuparà el recurs.' : 'El treballador veurà la sol·licitud com a rebutjada.' }}
+      </span>
+    </p>
+    <div class="confirm__buttons">
+      <button type="button" class="button" [disabled]="!!processingId()" (click)="confirming.set(null)">Enrere</button>
+      <button
+        type="button"
+        class="button"
+        [class.button--primary]="decision === 'approve'"
+        [class.button--danger]="decision === 'reject'"
+        [disabled]="!!processingId()"
+        (click)="decide(item, decision)"
+      >
+        @if (processingId() === item.booking.id) {
+          Processant…
+        } @else {
+          {{ decision === 'approve' ? 'Sí, aprovar' : 'Sí, rebutjar' }}
+        }
+      </button>
+    </div>
+  </div>
+</ng-template>

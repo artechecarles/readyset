@@ -1,0 +1,60 @@
+<button
+  type="button"
+  class="trigger"
+  [class.is-simulated]="!!simulatedNow()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="dialog"
+  (click)="toggle()"
+>
+  <app-icon name="clock" [size]="16" />
+  <span class="trigger__label tabular">
+    @if (simulatedNow(); as simulated) {
+      {{ simulated | date: 'EEE d MMM, HH:mm' }}
+    } @else {
+      Hora real
+    }
+  </span>
+</button>
+
+@if (open()) {
+  <div class="panel" role="dialog" aria-label="Controls de demostració">
+    <div class="panel__section">
+      <h3 class="panel__title">Data i hora simulades</h3>
+      <p class="panel__hint">
+        Totes les regles de temps (reserves en el passat, límits de cancel·lació…) utilitzen aquesta data.
+      </p>
+      <input
+        #dateTime
+        type="datetime-local"
+        class="panel__input"
+        aria-label="Data i hora simulades"
+        [value]="inputValue()"
+        (change)="setDateTime(dateTime.value)"
+      />
+      <div class="panel__row">
+        <button type="button" class="button button--small" (click)="shift(1)">+1 h</button>
+        <button type="button" class="button button--small" (click)="shift(24)">+1 dia</button>
+        <button type="button" class="button button--small" (click)="shift(-24)">−1 dia</button>
+        <button type="button" class="button button--small" [disabled]="!simulatedNow()" (click)="useRealTime()">
+          Hora real
+        </button>
+      </div>
+    </div>
+
+    <div class="panel__section">
+      <h3 class="panel__title">Dades de demostració</h3>
+      @if (confirmingReset()) {
+        <div class="confirm">
+          <p>Restaurar les dades inicials? <span>Es perdran les reserves creades, cancel·lades o aprovades durant la demo.</span></p>
+          <div class="confirm__buttons">
+            <button type="button" class="button button--small" (click)="confirmingReset.set(false)">Enrere</button>
+            <button type="button" class="button button--small button--danger" (click)="resetData()">Sí, restaurar</button>
+          </div>
+        </div>
+      } @else {
+        <p class="panel__hint">Torna a generar les reserves d’exemple a partir d’avui.</p>
+        <button type="button" class="button button--small" (click)="confirmingReset.set(true)">Restaurar dades</button>
+      }
+    </div>
+  </div>
+}

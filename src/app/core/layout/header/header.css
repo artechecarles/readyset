@@ -50,13 +50,8 @@
   text-overflow: ellipsis;
 }
 
-.user-select,
-.role-switcher {
+.header__demo {
   margin-left: auto;
-}
-
-.user-select + .role-switcher {
-  margin-left: 0;
 }
 
 .user-select {
