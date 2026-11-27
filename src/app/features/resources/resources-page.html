@@ -1,0 +1,55 @@
+<div class="toolbar">
+  <label class="search">
+    <app-icon name="search" [size]="16" />
+    <span class="visually-hidden">Cerca per nom</span>
+    <input
+      #searchInput
+      type="search"
+      placeholder="Cerca per nom…"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
+  </label>
+
+  <div class="filters" role="group" aria-label="Filtra per tipus">
+    @for (option of filterOptions; track option.value) {
+      <button
+        type="button"
+        class="filters__option"
+        [class.is-active]="typeFilter() === option.value"
+        [attr.aria-pressed]="typeFilter() === option.value"
+        (click)="typeFilter.set(option.value)"
+      >
+        {{ option.label }}
+        <span class="filters__count">{{ counts()[option.value] }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+@if (resources() === undefined) {
+  <div class="grid" aria-busy="true" aria-label="Carregant recursos">
+    @for (placeholder of [1, 2, 3]; track placeholder) {
+      <div class="skeleton"></div>
+    }
+  </div>
+} @else {
+  <div class="grid">
+    @for (resource of filteredResources(); track resource.id) {
+      <app-resource-card [resource]="resource" (selected)="selectedId.set($event.id)" />
+    } @empty {
+      <app-empty-state
+        class="grid__empty"
+        icon="search"
+        title="Cap recurs coincideix amb la cerca"
+        description="Prova amb un altre nom o canvia el filtre de tipus."
+      >
+        <button type="button" class="link-button" (click)="clearFilters()">Neteja els filtres</button>
+      </app-empty-state>
+    }
+  </div>
+}
+
+@if (selectedResource(); as resource) {
+  <app-resource-drawer [resource]="resource" (closed)="selectedId.set(null)" />
+}

@@ -1,0 +1,25 @@
+/* Toolbar, search and filter styles are global (styles.css): shared with "Les meves reserves". */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-4);
+}
+
+.grid__empty {
+  grid-column: 1 / -1;
+}
+
+.skeleton {
+  height: 300px;
+  background: linear-gradient(90deg, var(--color-hover), var(--color-surface), var(--color-hover));
+  background-size: 200% 100%;
+  border-radius: var(--radius-lg);
+  animation: shimmer 1.2s infinite linear;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

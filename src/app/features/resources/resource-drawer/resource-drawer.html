@@ -1,0 +1,185 @@
+<div class="backdrop" aria-hidden="true" (click)="closed.emit()"></div>
+
+<aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="resource().name">
+  <header class="drawer__header">
+    <app-resource-visual class="drawer__visual" [type]="resource().type" [iconSize]="40" />
+    <button type="button" class="drawer__close" aria-label="Tanca el detall" (click)="closed.emit()">
+      <app-icon name="close" />
+    </button>
+
+    <div class="drawer__title">
+      <span class="eyebrow">{{ typeLabels[resource().type] }}</span>
+      <h2>{{ resource().name }}</h2>
+      @if (!resource().isActive) {
+        <span class="badge badge--dot">Fora de servei</span>
+      }
+    </div>
+  </header>
+
+  @if (view() === 'form') {
+    <app-booking-form
+      class="drawer__form"
+      [resource]="resource()"
+      [initialDate]="selectedDate()"
+      (cancelled)="view.set('detail')"
+      (finished)="view.set('detail')"
+    />
+  } @else {
+  <div class="drawer__content">
+    <p class="description">{{ resource().description }}</p>
+
+    <!-- Characteristics -->
+    <section class="section">
+      <h3 class="section__title">Característiques</h3>
+      <dl class="details">
+        @for (detail of details(); track detail.label) {
+          <div class="details__row">
+            <dt>{{ detail.label }}</dt>
+            <dd>{{ detail.value }}</dd>
+          </div>
+        }
+      </dl>
+
+      <div class="policy">
+        <app-icon name="shield" [size]="18" />
+        <div>
+          <strong>Política {{ policyLabels[resource().cancellationPolicy].toLowerCase() }}</strong>
+          <p>{{ policyDescriptions[resource().cancellationPolicy] }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Availability -->
+    <section class="section">
+      <h3 class="section__title">Disponibilitat</h3>
+
+      <div class="date-picker">
+        <button type="button" class="icon-button" aria-label="Dia anterior" (click)="shiftDate(-1)">
+          <app-icon name="chevron-left" [size]="16" />
+        </button>
+        <input
+          #dateInput
+          type="date"
+          class="date-picker__input"
+          aria-label="Data de consulta"
+          [value]="selectedDate()"
+          (change)="changeDate(dateInput.value)"
+        />
+        <button type="button" class="icon-button" aria-label="Dia següent" (click)="shiftDate(1)">
+          <app-icon name="chevron-right" [size]="16" />
+        </button>
+      </div>
+
+      @if (availability(); as availability) {
+        <p class="date-label">{{ availability.date | date: 'EEEE, d MMMM y' }}</p>
+
+        <!-- Full-day availability (vehicles and daily equipment) -->
+        @if (availability.bookingMode !== 'HOURLY') {
+          <div class="period-card" [attr.data-state]="periodState(availability.day, availability.capacity)">
+            <div class="period-card__head">
+              <span class="period-card__title">
+                <app-icon name="calendar" [size]="16" />
+                Dia complet
+              </span>
+              <span class="state-pill">{{ periodLabel(availability.day, availability.capacity) }}</span>
+            </div>
+            @if (availability.capacity > 1) {
+              <div class="bar"><span [style.width.%]="occupancy(availability.day, availability.capacity)"></span></div>
+            }
+            <ng-container *ngTemplateOutlet="reasons; context: { $implicit: availability.day }" />
+          </div>
+        }
+
+        <!-- Hourly availability (rooms and hourly equipment) -->
+        @if (availability.slots.length) {
+          <div class="free-ranges">
+            <span class="free-ranges__label">Franges lliures</span>
+            @for (range of availability.freeRanges; track range.startAt) {
+              <span class="badge badge--success tabular">{{ range.startAt | date: 'HH:mm' }} – {{ range.endAt | date: 'HH:mm' }}</span>
+            } @empty {
+              <span class="badge">Cap franja disponible</span>
+            }
+          </div>
+
+          <ul class="slots">
+            @for (slot of availability.slots; track slot.startAt) {
+              <li class="slot" [attr.data-state]="periodState(slot, availability.capacity)">
+                <span class="slot__time">{{ slot.startAt | date: 'HH:mm' }}</span>
+                <div class="slot__main">
+                  <div class="slot__line">
+                    <span class="state-pill">{{ periodLabel(slot, availability.capacity) }}</span>
+                    @if (slot.pendingBookings.length) {
+                      <span class="badge badge--warning">{{ pendingLabel(slot.pendingBookings.length) }}</span>
+                    }
+                  </div>
+                  @if (availability.capacity > 1) {
+                    <div class="bar"><span [style.width.%]="occupancy(slot, availability.capacity)"></span></div>
+                  }
+                  <ng-container *ngTemplateOutlet="reasons; context: { $implicit: slot }" />
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      } @else {
+        <p class="muted">Carregant disponibilitat…</p>
+      }
+    </section>
+
+    <!-- Bookings of the day -->
+    <section class="section">
+      <h3 class="section__title">Reserves del dia</h3>
+      <ul class="bookings">
+        @for (booking of dayBookings(); track booking.id) {
+          <li class="booking" [class.booking--pending]="booking.status === 'PENDING'">
+            <div class="booking__info">
+              <span class="booking__time">{{ bookingTimeLabel(booking) }}</span>
+              <span class="booking__user">
+                {{ userName(booking.userId) }}
+                @if ((availability()?.capacity ?? 1) > 1) {
+                  · {{ capacityUnit(booking.quantity) }}
+                }
+              </span>
+            </div>
+            <app-booking-status-badge [status]="booking.status" />
+          </li>
+        } @empty {
+          <li class="muted">No hi ha reserves ni sol·licituds per a aquest dia.</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <footer class="drawer__footer">
+    <button
+      type="button"
+      class="button button--primary button--block"
+      [disabled]="!resource().isActive"
+      (click)="view.set('form')"
+    >
+      <app-icon name="calendar" [size]="16" />
+      {{ resource().isActive ? 'Reservar aquest recurs' : 'Recurs fora de servei' }}
+    </button>
+  </footer>
+  }
+</aside>
+
+<!-- Why a period is (partly) taken: approved bookings block, pending ones are informative. -->
+<ng-template #reasons let-period>
+  @if (period.blockingBookings.length) {
+    <p class="reason">
+      <strong>Reservat per:</strong>
+      @for (booking of period.blockingBookings; track booking.id; let last = $last) {
+        {{ userName(booking.userId) }}@if ((availability()?.capacity ?? 1) > 1) { ({{ booking.quantity }})}@if (!last) {, }
+      }
+    </p>
+  }
+  @if (period.pendingBookings.length) {
+    <p class="reason reason--pending">
+      <strong>Pendent d’aprovació:</strong>
+      @for (booking of period.pendingBookings; track booking.id; let last = $last) {
+        {{ userName(booking.userId) }}@if ((availability()?.capacity ?? 1) > 1) { ({{ booking.quantity }})}@if (!last) {, }
+      }
+    </p>
+  }
+</ng-template>

@@ -1,0 +1,37 @@
+<button
+  type="button"
+  class="card"
+  [class.is-inactive]="!resource().isActive"
+  (click)="selected.emit(resource())"
+>
+  <app-resource-visual class="card__visual" [type]="resource().type" [iconSize]="34" />
+
+  @if (status(); as status) {
+    <span class="badge badge--dot card__status" [class]="'badge--' + status.tone">
+      {{ status.label }}
+    </span>
+  }
+
+  <div class="card__body">
+    <span class="card__type">{{ typeLabels[resource().type] }}</span>
+    <h3 class="card__name">{{ resource().name }}</h3>
+    <p class="card__description">{{ resource().description }}</p>
+
+    <ul class="card__chips">
+      @for (highlight of highlights(); track highlight) {
+        <li class="chip">{{ highlight }}</li>
+      }
+    </ul>
+  </div>
+
+  <div class="card__footer">
+    <span class="card__meta">
+      <app-icon [name]="footerInfo().icon" [size]="14" />
+      {{ footerInfo().text }}
+    </span>
+    <span class="card__meta" title="Política de cancel·lació">
+      <app-icon name="shield" [size]="14" />
+      {{ policyLabels[resource().cancellationPolicy] }}
+    </span>
+  </div>
+</button>

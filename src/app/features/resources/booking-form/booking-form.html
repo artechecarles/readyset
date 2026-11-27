@@ -1,0 +1,162 @@
+@if (createdBooking(); as booking) {
+  <!-- Success -->
+  <div class="form-body result">
+    <div class="result__icon" [class.result__icon--pending]="booking.status === 'PENDING'">
+      <app-icon [name]="booking.status === 'PENDING' ? 'clock' : 'check-circle'" [size]="26" />
+    </div>
+    @if (booking.status === 'PENDING') {
+      <h3>Sol·licitud enviada</h3>
+      <p>La reserva queda <strong>pendent d’aprovació</strong>. Un responsable l’ha de revisar abans que quedi confirmada.</p>
+    } @else {
+      <h3>Reserva confirmada</h3>
+      <p>Com a responsable, la reserva ha quedat <strong>aprovada directament</strong>.</p>
+    }
+
+    <dl class="summary">
+      <div><dt>Recurs</dt><dd>{{ resource().name }}</dd></div>
+      <div>
+        <dt>Quan</dt>
+        <dd>
+          @if (kind === 'DAILY') {
+            {{ booking.startAt | date: 'd MMM y' }}
+            @if (form.controls.endDate.value !== form.controls.startDate.value) {
+              – {{ form.controls.endDate.value | date: 'd MMM y' }}
+            }
+            · dies complets
+          } @else {
+            {{ booking.startAt | date: 'EEEE d MMM' }}, {{ booking.startAt | date: 'HH:mm' }} – {{ booking.endAt | date: 'HH:mm' }}
+          }
+        </dd>
+      </div>
+      @if (capacity() > 1) {
+        <div><dt>{{ quantityLabel() }}</dt><dd>{{ booking.quantity }}</dd></div>
+      }
+      <div><dt>Estat</dt><dd><app-booking-status-badge [status]="booking.status" /></dd></div>
+    </dl>
+  </div>
+
+  <footer class="form-footer">
+    <button type="button" class="button" (click)="bookAnother()">Fer una altra reserva</button>
+    <button type="button" class="button button--primary" (click)="finished.emit()">Tornar al detall</button>
+  </footer>
+} @else {
+  <!-- Form -->
+  <form class="form-wrapper" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-body">
+      <div class="form-heading">
+        <button type="button" class="back" (click)="cancelled.emit()">
+          <app-icon name="chevron-left" [size]="16" />
+          Tornar al detall
+        </button>
+        <h3>Nova reserva</h3>
+      </div>
+
+      <div class="notice" [class.notice--manager]="session.isManager()">
+        <app-icon [name]="session.isManager() ? 'check-circle' : 'clock'" [size]="18" />
+        @if (session.isManager()) {
+          <p>Reserves com a <strong>responsable</strong>: la reserva quedarà confirmada directament.</p>
+        } @else {
+          <p>Reserves com a <strong>{{ session.currentUser().name }}</strong>: la sol·licitud quedarà pendent fins que un responsable l’aprovi.</p>
+        }
+      </div>
+
+      <!-- Booking type (equipment that can be booked both ways) -->
+      @if (bookingMode() === 'BOTH') {
+        <fieldset class="field">
+          <legend class="field__label">Tipus de reserva</legend>
+          <div class="segmented">
+            <label [class.is-active]="kind === 'HOURLY'">
+              <input type="radio" formControlName="kind" value="HOURLY" /> Per hores
+            </label>
+            <label [class.is-active]="kind === 'DAILY'">
+              <input type="radio" formControlName="kind" value="DAILY" /> Dies complets
+            </label>
+          </div>
+        </fieldset>
+      }
+
+      @if (kind === 'HOURLY') {
+        <div class="field">
+          <label class="field__label" for="startDate">Data</label>
+          <input id="startDate" type="date" formControlName="startDate" />
+          @if (showError(form.controls.startDate)) {
+            <span class="field__error">Indica la data.</span>
+          }
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="startTime">Hora d’inici</label>
+            <input id="startTime" type="time" step="1800" formControlName="startTime" [min]="businessHours.min" [max]="businessHours.max" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="endTime">Hora de fi</label>
+            <input id="endTime" type="time" step="1800" formControlName="endTime" [min]="businessHours.min" [max]="businessHours.max" />
+          </div>
+        </div>
+        <span class="field__hint">Horari reservable: de {{ businessHours.min }} a {{ businessHours.max }}.</span>
+
+        @if (freeRanges(); as availability) {
+          <div class="free-ranges">
+            <span class="field__hint">Franges lliures aquest dia:</span>
+            @for (range of availability.freeRanges; track range.startAt) {
+              <button type="button" class="badge badge--success range tabular" (click)="selectFreeRange(range)">
+                {{ range.startAt | date: 'HH:mm' }} – {{ range.endAt | date: 'HH:mm' }}
+              </button>
+            } @empty {
+              <span class="badge">Cap franja lliure</span>
+            }
+          </div>
+        }
+      } @else {
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="startDateDaily">Data d’inici</label>
+            <input id="startDateDaily" type="date" formControlName="startDate" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="endDate">Data de fi</label>
+            <input id="endDate" type="date" formControlName="endDate" [min]="form.controls.startDate.value" />
+          </div>
+        </div>
+        <span class="field__hint">Reserva per dies complets: de les 00:00 del primer dia fins al final de l’últim.</span>
+      }
+
+      @if (capacity() > 1) {
+        <div class="field">
+          <label class="field__label" for="quantity">{{ quantityLabel() }}</label>
+          <input id="quantity" type="number" min="1" [max]="capacity()" formControlName="quantity" />
+          <span class="field__hint">Màxim {{ capacity() }}. La disponibilitat real es comprova en confirmar.</span>
+        </div>
+      }
+
+      <div class="field">
+        <label class="field__label" for="notes">Observacions <span class="optional">(opcional)</span></label>
+        <textarea id="notes" rows="3" formControlName="notes" [maxlength]="maxNotesLength" placeholder="Motiu de la reserva, necessitats especials…"></textarea>
+        <span class="field__hint field__hint--end">{{ form.controls.notes.value.length }}/{{ maxNotesLength }}</span>
+      </div>
+    </div>
+
+    <footer class="form-footer form-footer--stacked">
+      <!-- Errors live in the fixed footer so they are always visible next to the submit button -->
+      @if (rulesError && (form.dirty || submitAttempted())) {
+        <div class="alert" role="alert">
+          <app-icon name="close" [size]="16" />
+          <p>{{ rulesError }}</p>
+        </div>
+      }
+      @if (serverError(); as error) {
+        <div class="alert" role="alert">
+          <app-icon name="close" [size]="16" />
+          <p><strong>No s’ha pogut crear la reserva.</strong> {{ error }}</p>
+        </div>
+      }
+      <div class="form-footer__actions">
+        <button type="button" class="button" (click)="cancelled.emit()">Cancel·la</button>
+        <button type="submit" class="button button--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enviant…' : session.isManager() ? 'Confirmar reserva' : 'Enviar sol·licitud' }}
+        </button>
+      </div>
+    </footer>
+  </form>
+}
