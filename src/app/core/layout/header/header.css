@@ -50,11 +50,35 @@
   text-overflow: ellipsis;
 }
 
+.user-select,
+.role-switcher {
+  margin-left: auto;
+}
+
+.user-select + .role-switcher {
+  margin-left: 0;
+}
+
+.user-select {
+  flex-shrink: 0;
+  padding: 5px var(--space-6) 5px var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a909a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  appearance: none;
+  cursor: pointer;
+}
+
 .role-switcher {
   display: inline-flex;
   flex-shrink: 0;
   gap: 2px;
-  margin-left: auto;
   padding: 2px;
   background: var(--color-hover);
   border: 1px solid var(--color-border);
@@ -90,5 +114,13 @@
 
   .header__menu {
     display: inline-flex;
+  }
+}
+
+/* Small screens: keep only the current page in the breadcrumb to leave room for the switchers. */
+@media (max-width: 600px) {
+  .breadcrumb__root,
+  .breadcrumb__separator {
+    display: none;
   }
 }

@@ -15,6 +15,6 @@ export class Header {
   readonly menuToggled = output<void>();
 
   protected readonly session = inject(SessionService);
-  protected readonly roles: readonly UserRole[] = ['worker', 'manager'];
+  protected readonly roles: readonly UserRole[] = ['EMPLOYEE', 'MANAGER'];
   protected readonly roleLabels = USER_ROLE_LABELS;
 }

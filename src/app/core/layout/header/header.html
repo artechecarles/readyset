@@ -15,6 +15,21 @@
   }
 </nav>
 
+@if (session.usersWithCurrentRole().length > 1) {
+  <select
+    #userSelect
+    class="user-select"
+    aria-label="Canvia d’usuari"
+    (change)="session.switchUser(userSelect.value)"
+  >
+    @for (user of session.usersWithCurrentRole(); track user.id) {
+      <option [value]="user.id" [selected]="user.id === session.currentUser().id">
+        {{ user.name }}
+      </option>
+    }
+  </select>
+}
+
 <div class="role-switcher" role="group" aria-label="Canvia el tipus d’usuari">
   @for (role of roles; track role) {
     <button

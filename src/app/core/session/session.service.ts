@@ -1,20 +1,28 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { DEFAULT_USER_BY_ROLE, DEMO_USERS } from '../demo-data/demo-users';
 import { User, UserRole } from './user';
 
-/** Demo users: one per role. There is no login; the active user is switched from the header. */
-const DEMO_USERS: Record<UserRole, User> = {
-  worker: { id: 'user-worker', name: 'Laia Puig', role: 'worker' },
-  manager: { id: 'user-manager', name: 'Marc Soler', role: 'manager' },
-};
-
+/** Active user. There is no login: role and user are switched from the header for live demos. */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
-  private readonly user = signal<User>(DEMO_USERS.worker);
+  private readonly user = signal<User>(DEFAULT_USER_BY_ROLE.EMPLOYEE);
 
+  readonly users: readonly User[] = DEMO_USERS;
   readonly currentUser = this.user.asReadonly();
-  readonly isManager = computed(() => this.user().role === 'manager');
+  readonly isManager = computed(() => this.user().role === 'MANAGER');
+  /** Users sharing the active user's role (e.g. the three employees). */
+  readonly usersWithCurrentRole = computed(() =>
+    DEMO_USERS.filter((user) => user.role === this.user().role),
+  );
 
   switchRole(role: UserRole): void {
-    this.user.set(DEMO_USERS[role]);
+    this.user.set(DEFAULT_USER_BY_ROLE[role]);
+  }
+
+  switchUser(userId: string): void {
+    const user = DEMO_USERS.find((candidate) => candidate.id === userId);
+    if (user) {
+      this.user.set(user);
+    }
   }
 }

@@ -1,4 +1,4 @@
-export type UserRole = 'worker' | 'manager';
+export type UserRole = 'EMPLOYEE' | 'MANAGER';
 
 export interface User {
   readonly id: string;
@@ -7,6 +7,6 @@ export interface User {
 }
 
 export const USER_ROLE_LABELS: Record<UserRole, string> = {
-  worker: 'Treballador',
-  manager: 'Responsable',
+  EMPLOYEE: 'Treballador',
+  MANAGER: 'Responsable',
 };
