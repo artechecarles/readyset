@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { Toast } from '../../../shared/ui/toast/toast';
 import { PageMeta } from '../../navigation/navigation';
 import { Header } from '../header/header';
 import { Sidebar } from '../sidebar/sidebar';
@@ -12,7 +13,7 @@ import { Sidebar } from '../sidebar/sidebar';
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, Header, Sidebar],
+  imports: [RouterOutlet, Header, Sidebar, Toast],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

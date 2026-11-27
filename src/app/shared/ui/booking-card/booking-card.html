@@ -1,0 +1,41 @@
+<article
+  class="item"
+  [class.item--pending]="isPending()"
+  [class.item--inactive]="isClosed()"
+  [class.item--past]="past()"
+>
+  <app-resource-visual class="item__visual" [type]="resource().type" [iconSize]="20" />
+
+  <div class="item__main">
+    <div class="item__top">
+      <span class="item__type">{{ typeLabels[resource().type] }}</span>
+      <app-booking-status-badge [status]="booking().status" />
+    </div>
+
+    <h3 class="item__name">{{ resource().name }}</h3>
+    <p class="item__when tabular">{{ when() }}</p>
+
+    <p class="item__meta">
+      @if (requester(); as requester) {
+        <span>Sol·licitada per <strong>{{ requester }}</strong></span>
+        <span aria-hidden="true">·</span>
+      }
+      @if (quantity(); as quantity) {
+        <span>{{ quantity }}</span>
+        <span aria-hidden="true">·</span>
+      }
+      <span>Creada el {{ booking().createdAt | date: 'd MMM y, HH:mm' }}</span>
+    </p>
+
+    @if (booking().notes; as notes) {
+      <p class="item__notes">{{ notes }}</p>
+    }
+
+    <!-- Extra details projected by the page (e.g. conflicts in Aprovacions) -->
+    <ng-content select="[cardDetails]" />
+  </div>
+
+  <div class="item__actions">
+    <ng-content />
+  </div>
+</article>

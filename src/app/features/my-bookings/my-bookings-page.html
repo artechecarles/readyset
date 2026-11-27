@@ -1,0 +1,118 @@
+@if (!hasBookings()) {
+  <app-empty-state
+    icon="calendar-check"
+    title="Encara no tens reserves"
+    description="Quan reservis un recurs, el podràs consultar i gestionar des d’aquí."
+  >
+    <a class="link-button" [routerLink]="resourcesPath">Explora els recursos</a>
+  </app-empty-state>
+} @else {
+  <div class="toolbar">
+    <label class="search">
+      <app-icon name="search" [size]="16" />
+      <span class="visually-hidden">Cerca per recurs</span>
+      <input
+        #searchInput
+        type="search"
+        placeholder="Cerca per recurs…"
+        [value]="search()"
+        (input)="search.set(searchInput.value)"
+      />
+    </label>
+
+    <div class="filters" role="group" aria-label="Filtra per estat">
+      @for (option of filterOptions; track option.value) {
+        <button
+          type="button"
+          class="filters__option"
+          [class.is-active]="statusFilter() === option.value"
+          [attr.aria-pressed]="statusFilter() === option.value"
+          (click)="statusFilter.set(option.value)"
+        >
+          {{ option.label }}
+          <span class="filters__count">{{ counts()[option.value] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (upcoming().length || past().length) {
+    @if (upcoming().length) {
+      <section class="group">
+        <h2 class="group__title">Properes <span class="tabular">{{ upcoming().length }}</span></h2>
+        <ul class="list">
+          @for (item of upcoming(); track item.booking.id) {
+            <li>
+              <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (past().length) {
+      <section class="group">
+        <h2 class="group__title">Anteriors <span class="tabular">{{ past().length }}</span></h2>
+        <ul class="list">
+          @for (item of past(); track item.booking.id) {
+            <li>
+              <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else {
+    <app-empty-state
+      icon="search"
+      title="Cap reserva coincideix amb els filtres"
+      description="Prova amb un altre nom de recurs o canvia el filtre d’estat."
+    >
+      <button type="button" class="link-button" (click)="clearFilters()">Neteja els filtres</button>
+    </app-empty-state>
+  }
+}
+
+<ng-template #row let-item>
+  <app-booking-card
+    [booking]="item.booking"
+    [resource]="item.resource"
+    [when]="item.when"
+    [quantity]="item.quantity"
+    [past]="!item.isUpcoming"
+  >
+    @if (item.isActive) {
+      @if (confirmingId() === item.booking.id) {
+        <div class="confirm" role="group" aria-label="Confirmació de cancel·lació">
+          <p>
+            {{ item.booking.status === 'PENDING' ? 'Vols retirar aquesta sol·licitud?' : 'Vols cancel·lar aquesta reserva?' }}
+            <span>Aquesta acció no es pot desfer.</span>
+          </p>
+          <div class="confirm__buttons">
+            <button type="button" class="button" [disabled]="!!cancellingId()" (click)="confirmingId.set(null)">
+              No, mantén-la
+            </button>
+            <button type="button" class="button button--danger" [disabled]="!!cancellingId()" (click)="cancel(item)">
+              {{ cancellingId() === item.booking.id ? 'Cancel·lant…' : 'Sí, ' + actionLabel(item).toLowerCase() }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        @if (item.cancelBlockedReason) {
+          <p class="action-note">
+            <app-icon name="shield" [size]="14" />
+            {{ item.cancelBlockedReason }}
+          </p>
+        }
+        <div class="actions-row">
+          @if (!item.cancelBlockedReason) {
+            <button type="button" class="button" (click)="confirmingId.set(item.booking.id)">
+              {{ actionLabel(item) }}
+            </button>
+          }
+        </div>
+      }
+    }
+  </app-booking-card>
+</ng-template>
+
