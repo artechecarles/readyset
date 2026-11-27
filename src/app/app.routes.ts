@@ -26,7 +26,7 @@ export const routes: Routes = [
         data: {
           page: {
             heading: 'Les meves reserves',
-            description: 'Revisa, modifica o cancel·la les reserves que has fet.',
+            description: 'Consulta l’estat de les teves reserves, cancel·la-les o transfereix-les.',
           } satisfies PageMeta,
         },
         loadComponent: () =>

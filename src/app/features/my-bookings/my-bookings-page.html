@@ -105,6 +105,9 @@
           </p>
         }
         <div class="actions-row">
+          @if (item.canTransfer) {
+            <button type="button" class="button" (click)="transferTarget.set(item)">Transferir</button>
+          }
           @if (!item.cancelBlockedReason) {
             <button type="button" class="button" (click)="confirmingId.set(item.booking.id)">
               {{ actionLabel(item) }}
@@ -116,3 +119,13 @@
   </app-booking-card>
 </ng-template>
 
+@if (transferTarget(); as item) {
+  <app-transfer-dialog
+    [resourceName]="item.resource.name"
+    [when]="item.when"
+    [users]="recipients()"
+    [busy]="transferring()"
+    (confirmed)="transfer(item, $event)"
+    (closed)="transferTarget.set(null)"
+  />
+}

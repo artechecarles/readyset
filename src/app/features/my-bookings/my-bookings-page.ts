@@ -14,7 +14,11 @@ import { combineLatest, finalize, map, switchMap } from 'rxjs';
 import { Booking, BookingStatus } from '../../core/models/booking';
 import { Resource } from '../../core/models/resource';
 import { AppPath } from '../../core/navigation/navigation';
-import { getCapacity, validateCancellation } from '../../core/services/booking-rules';
+import {
+  getCapacity,
+  validateCancellation,
+  validateTransfer,
+} from '../../core/services/booking-rules';
 import { BookingService } from '../../core/services/booking.service';
 import { ClockService } from '../../core/services/clock.service';
 import { ResourceService } from '../../core/services/resource.service';
@@ -26,6 +30,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { formatBookingTime } from '../../shared/utils/booking-format';
 import { normalizeText } from '../../shared/utils/text';
 import { getCapacityUnit } from '../resources/resource-display';
+import { TransferDialog } from './transfer-dialog/transfer-dialog';
 
 type StatusFilter = 'ALL' | BookingStatus;
 
@@ -41,11 +46,13 @@ interface MyBookingItem {
   readonly isActive: boolean;
   /** Why it can't be cancelled (from the business rules), or null if it can. */
   readonly cancelBlockedReason: string | null;
+  /** Whether it can be transferred now (same rule BookingService applies). */
+  readonly canTransfer: boolean;
 }
 
 @Component({
   selector: 'app-my-bookings-page',
-  imports: [NgTemplateOutlet, RouterLink, EmptyState, Icon, BookingCard],
+  imports: [NgTemplateOutlet, RouterLink, EmptyState, Icon, BookingCard, TransferDialog],
   templateUrl: './my-bookings-page.html',
   styleUrl: './my-bookings-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +71,13 @@ export class MyBookingsPage {
   protected readonly statusFilter = signal<StatusFilter>('ALL');
   protected readonly confirmingId = signal<string | null>(null);
   protected readonly cancellingId = signal<string | null>(null);
+  /** Booking shown in the transfer dialog. */
+  protected readonly transferTarget = signal<MyBookingItem | null>(null);
+  protected readonly transferring = signal(false);
+  /** Everyone except the current owner can receive a transfer. */
+  protected readonly recipients = computed(() =>
+    this.session.users.filter((user) => user.id !== this.session.currentUser().id),
+  );
 
   protected readonly filterOptions: readonly { value: StatusFilter; label: string }[] = [
     { value: 'ALL', label: 'Totes' },
@@ -160,6 +174,27 @@ export class MyBookingsPage {
       });
   }
 
+  protected transfer(item: MyBookingItem, targetUserId: string): void {
+    const target = this.session.users.find((user) => user.id === targetUserId);
+    this.transferring.set(true);
+
+    // BookingService validates owner, recipient, status and transfer policy.
+    this.bookingService
+      .transferBooking(item.booking.id, targetUserId)
+      .pipe(
+        finalize(() => {
+          this.transferring.set(false);
+          this.transferTarget.set(null);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () =>
+          this.toast.show(`Reserva transferida a ${target?.name}: ${item.resource.name}.`),
+        error: (error: Error) => this.toast.show(error.message, 'error'),
+      });
+  }
+
   private toItems(bookings: readonly Booking[]): MyBookingItem[] {
     const now = this.clock.now();
     return bookings.flatMap((booking) => {
@@ -178,6 +213,7 @@ export class MyBookingsPage {
         isActive,
         // Same rule BookingService applies when cancelling: the UI only reflects it.
         cancelBlockedReason: isActive ? validateCancellation(booking, resource, now) : null,
+        canTransfer: validateTransfer(booking, resource, now) === null,
       };
     });
   }

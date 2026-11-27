@@ -1,0 +1,51 @@
+<div class="backdrop" aria-hidden="true" (click)="closed.emit()"></div>
+
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="transfer-title">
+  <header class="dialog__header">
+    <h2 id="transfer-title">Transferir reserva</h2>
+    <button type="button" class="dialog__close" aria-label="Tanca" (click)="closed.emit()">
+      <app-icon name="close" [size]="16" />
+    </button>
+  </header>
+
+  <div class="dialog__body">
+    <div class="booking">
+      <strong>{{ resourceName() }}</strong>
+      <span class="tabular">{{ when() }}</span>
+    </div>
+
+    @if (step() === 'select') {
+      <label class="field">
+        <span class="field__label">Nou titular de la reserva</span>
+        <select #userSelect [value]="selectedUserId()" (change)="selectedUserId.set(userSelect.value)">
+          <option value="" disabled>Selecciona un usuari…</option>
+          @for (user of users(); track user.id) {
+            <option [value]="user.id">{{ user.name }} · {{ roleLabels[user.role] }}</option>
+          }
+        </select>
+      </label>
+      <p class="hint">La reserva passarà a ser seva amb les mateixes dates, quantitat i estat.</p>
+    } @else {
+      <div class="confirm confirm--positive">
+        <p>
+          Transferir la reserva a {{ selectedUser()?.name }}?
+          <span>Deixarà d’aparèixer a les teves reserves. Aquesta acció no es pot desfer.</span>
+        </p>
+      </div>
+    }
+  </div>
+
+  <footer class="dialog__footer">
+    @if (step() === 'select') {
+      <button type="button" class="button" (click)="closed.emit()">Cancel·la</button>
+      <button type="button" class="button button--primary" [disabled]="!selectedUser()" (click)="step.set('confirm')">
+        Continuar
+      </button>
+    } @else {
+      <button type="button" class="button" [disabled]="busy()" (click)="step.set('select')">Enrere</button>
+      <button type="button" class="button button--primary" [disabled]="busy()" (click)="confirmed.emit(selectedUserId())">
+        {{ busy() ? 'Transferint…' : 'Sí, transferir' }}
+      </button>
+    }
+  </footer>
+</div>
