@@ -15,6 +15,7 @@ import { Resource } from '../../core/models/resource';
 import {
   consumesCapacity,
   getCapacity,
+  isReviewable,
   overlaps,
   validateCapacity,
 } from '../../core/services/booking-rules';
@@ -39,7 +40,7 @@ interface ApprovalItem {
   readonly requester: string;
   readonly when: string;
   readonly quantity: string | null;
-  /** Why it can't be approved right now (same check as BookingService.approveBooking), or null. */
+  /** Why it can't be approved (same capacity check as BookingService.approveBooking), or null. */
   readonly conflict: string | null;
   /** APPROVED bookings overlapping the request: they explain the conflict. */
   readonly overlapping: readonly { name: string; when: string }[];
@@ -71,7 +72,7 @@ export class ApprovalsPage {
     { value: 'CONFLICT', label: 'Amb conflicte' },
   ];
 
-  /** Pending requests, soonest first. Recalculated when bookings or the simulated date change. */
+  /** Reviewable requests, soonest first. Recalculated when bookings or the simulated date change. */
   private readonly items = toSignal(
     combineLatest([this.bookingService.bookings$, this.clock.changes$]).pipe(
       map(([bookings]) => this.toItems(bookings)),
@@ -129,16 +130,15 @@ export class ApprovalsPage {
     const now = this.clock.now();
     const approved = bookings.filter(consumesCapacity);
 
+    // Requests that already started are not shown: they can no longer be approved.
     return bookings
-      .filter((booking) => booking.status === 'PENDING')
+      .filter((booking) => isReviewable(booking, now))
       .sort((a, b) => a.startAt.localeCompare(b.startAt))
       .flatMap((booking) => {
         const resource = this.resourceService.findById(booking.resourceId);
         if (!resource) {
           return [];
         }
-        const started = new Date(booking.startAt) <= now;
-        const capacityError = validateCapacity(resource, bookings, booking, booking.quantity);
         return {
           booking,
           resource,
@@ -146,9 +146,7 @@ export class ApprovalsPage {
           when: formatBookingTime(booking, this.locale),
           quantity:
             getCapacity(resource) > 1 ? getCapacityUnit(resource, booking.quantity) : null,
-          conflict: started
-            ? 'La reserva ja ha començat: ja no es pot aprovar.'
-            : capacityError,
+          conflict: validateCapacity(resource, bookings, booking, booking.quantity),
           overlapping: approved
             .filter((other) => other.resourceId === resource.id && overlaps(other, booking))
             .map((other) => ({

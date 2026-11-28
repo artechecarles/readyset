@@ -69,6 +69,16 @@ export function overlaps(a: Interval, b: Interval): boolean {
   return toMs(a.startAt) < toMs(b.endAt) && toMs(b.startAt) < toMs(a.endAt);
 }
 
+/** The booking has already started (it can no longer be approved, cancelled...). */
+export function hasStarted(booking: Booking, now: Date): boolean {
+  return now.getTime() >= toMs(booking.startAt);
+}
+
+/** A PENDING request a manager can still review: it hasn't started yet. */
+export function isReviewable(booking: Booking, now: Date): boolean {
+  return booking.status === 'PENDING' && !hasStarted(booking, now);
+}
+
 /** Only APPROVED bookings consume capacity; PENDING, REJECTED and CANCELLED don't. */
 export function consumesCapacity(booking: Booking): boolean {
   return booking.status === 'APPROVED';

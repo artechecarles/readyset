@@ -71,7 +71,7 @@ npm run build    # Build de producció a dist/readyset
 
 ### Aprovacions (només responsables)
 
-- Llista de sol·licituds pendents, de la més propera a la més llunyana, amb qui la demana.
+- Llista de sol·licituds pendents que encara no han començat, de la més propera a la més llunyana, amb qui la demana. Les que ja han començat sense ser revisades no es mostren, perquè ja no es poden aprovar; el treballador les continua veient a «Les meves reserves».
 - Cada sol·licitud indica si **es pot aprovar** o si té un **conflicte**, i quines reserves aprovades hi coincideixen.
 - Aprovar (es torna a comprovar la disponibilitat) o rebutjar, amb confirmació.
 - El menú lateral mostra el nombre de sol·licituds pendents.

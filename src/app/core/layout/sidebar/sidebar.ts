@@ -26,7 +26,7 @@ export class Sidebar {
   private readonly bookingService = inject(BookingService);
 
   protected readonly pendingCount = toSignal(
-    this.bookingService.getPendingBookings().pipe(map((bookings) => bookings.length)),
+    this.bookingService.getReviewableRequests().pipe(map((bookings) => bookings.length)),
     { initialValue: 0 },
   );
   protected readonly user = this.session.currentUser;

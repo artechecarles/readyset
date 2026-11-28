@@ -1,10 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, defer, delay, map, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, defer, delay, map, Observable, of } from 'rxjs';
 import { DEMO_BOOKINGS } from '../demo-data/demo-bookings';
 import { Booking } from '../models/booking';
 import { Resource } from '../models/resource';
 import { SessionService } from '../session/session.service';
 import {
+  hasStarted,
+  isReviewable,
   MOCK_LATENCY_MS,
   validateCancellation,
   validateCapacity,
@@ -68,8 +70,15 @@ export class BookingService {
     return this.bookings$.pipe(map((bookings) => bookings.filter((b) => b.userId === userId)));
   }
 
-  getPendingBookings(): Observable<readonly Booking[]> {
-    return this.bookings$.pipe(map((bookings) => bookings.filter((b) => b.status === 'PENDING')));
+  /** Pending requests a manager can still review (not started yet), soonest first. */
+  getReviewableRequests(): Observable<readonly Booking[]> {
+    return combineLatest([this.bookings$, this.clock.changes$]).pipe(
+      map(([bookings]) =>
+        bookings
+          .filter((booking) => isReviewable(booking, this.clock.now()))
+          .sort((a, b) => a.startAt.localeCompare(b.startAt)),
+      ),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -112,7 +121,7 @@ export class BookingService {
   approveBooking(bookingId: string): Observable<Booking> {
     return this.execute(() => {
       const booking = this.getPendingBookingToReview(bookingId);
-      if (this.clock.now() >= new Date(booking.startAt)) {
+      if (hasStarted(booking, this.clock.now())) {
         fail('La reserva ja ha començat i no es pot aprovar.');
       }
 
