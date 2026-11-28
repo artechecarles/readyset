@@ -4,6 +4,10 @@
 
 Aquest repositori és la part **frontend** d’una prova tècnica. No hi ha backend real: les dades se simulen al navegador i es desen a `localStorage`.
 
+**Demo en línia:** https://readyset-iota.vercel.app
+
+Cada navegador té les seves pròpies dades. Si s’hi torna un altre dia, convé fer servir **Rellotge → «Restaurar dades»** perquè les reserves d’exemple tornin a ser relatives a la data actual.
+
 ---
 
 ## Tecnologies
