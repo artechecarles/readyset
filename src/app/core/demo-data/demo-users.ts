@@ -1,14 +1,14 @@
 import { User, UserRole } from '../session/user';
 
-const LAIA: User = { id: 'user-1', name: 'Laia Puig', role: 'EMPLOYEE' };
-const JORDI: User = { id: 'user-2', name: 'Jordi Vidal', role: 'EMPLOYEE' };
-const NURIA: User = { id: 'user-3', name: 'Núria Ferrer', role: 'EMPLOYEE' };
-const MARC: User = { id: 'user-4', name: 'Marc Soler', role: 'MANAGER' };
+const WORKER_1: User = { id: 'user-1', name: 'Treballador 1', role: 'EMPLOYEE' };
+const WORKER_2: User = { id: 'user-2', name: 'Treballador 2', role: 'EMPLOYEE' };
+const WORKER_3: User = { id: 'user-3', name: 'Treballador 3', role: 'EMPLOYEE' };
+const MANAGER: User = { id: 'user-4', name: 'Responsable 1', role: 'MANAGER' };
 
-export const DEMO_USERS: readonly User[] = [LAIA, JORDI, NURIA, MARC];
+export const DEMO_USERS: readonly User[] = [WORKER_1, WORKER_2, WORKER_3, MANAGER];
 
 /** User that becomes active when switching to each role from the header. */
 export const DEFAULT_USER_BY_ROLE: Record<UserRole, User> = {
-  EMPLOYEE: LAIA,
-  MANAGER: MARC,
+  EMPLOYEE: WORKER_1,
+  MANAGER,
 };

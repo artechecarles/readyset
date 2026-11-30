@@ -85,9 +85,8 @@
 }
 
 .nav-link.is-active {
-  color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--color-border);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .nav-link__count {

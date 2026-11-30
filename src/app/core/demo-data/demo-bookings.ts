@@ -40,7 +40,7 @@ function booking(
 }
 
 // ---------------------------------------------------------------------------
-// Users: user-1 Laia, user-2 Jordi, user-3 Núria (employees) · user-4 Marc (manager)
+// Users: user-1, user-2, user-3 = Treballador 1, 2, 3 (employees) · user-4 Responsable 1 (manager)
 //
 // Capacity rule: only APPROVED bookings consume capacity, so approved bookings never
 // exceed it. PENDING bookings are shown as requests but don't block; they may overlap

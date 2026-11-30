@@ -97,8 +97,8 @@
 }
 
 .role-switcher__option.is-active {
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
   box-shadow: var(--shadow-sm);
 }
 
