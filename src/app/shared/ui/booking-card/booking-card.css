@@ -24,10 +24,6 @@
   color: var(--color-text-muted);
 }
 
-.item--past:not(.item--inactive) {
-  --item-accent: var(--color-text-subtle);
-}
-
 .item__visual {
   width: 48px;
   height: 48px;

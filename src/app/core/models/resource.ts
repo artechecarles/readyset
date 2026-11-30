@@ -2,8 +2,6 @@ export type ResourceType = 'ROOM' | 'VEHICLE' | 'EQUIPMENT';
 
 export type CancellationPolicy = 'FLEXIBLE' | 'MODERATE' | 'BLOCKED';
 
-export type FuelType = 'PETROL' | 'DIESEL' | 'HYBRID' | 'ELECTRIC';
-
 export type Transmission = 'MANUAL' | 'AUTOMATIC';
 
 /** How an equipment item can be booked: by time range within a day, by full days, or both. */
@@ -30,11 +28,7 @@ export interface RoomResource extends BaseResource {
 /** Vehicle. Always booked by full days. */
 export interface VehicleResource extends BaseResource {
   readonly type: 'VEHICLE';
-  readonly brand: string;
-  readonly model: string;
-  readonly seats: number;
   readonly registration: string;
-  readonly fuelType: FuelType;
   readonly transmission: Transmission;
 }
 
@@ -71,13 +65,6 @@ export const CANCELLATION_POLICY_DESCRIPTIONS: Record<CancellationPolicy, string
   FLEXIBLE: 'Cancel·lació fins a 1 h abans. Es pot transferir mentre la reserva no hagi finalitzat.',
   MODERATE: 'Cancel·lació fins a 24 h abans. Durant les últimes 24 h i fins a l’inici, es pot transferir.',
   BLOCKED: 'No es pot cancel·lar ni transferir.',
-};
-
-export const FUEL_TYPE_LABELS: Record<FuelType, string> = {
-  PETROL: 'Gasolina',
-  DIESEL: 'Dièsel',
-  HYBRID: 'Híbrid',
-  ELECTRIC: 'Elèctric',
 };
 
 export const TRANSMISSION_LABELS: Record<Transmission, string> = {

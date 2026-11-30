@@ -9,11 +9,12 @@ import { MOCK_LATENCY_MS } from './booking-rules';
 export class ResourceService {
   private readonly resources: readonly Resource[] = DEMO_RESOURCES;
 
+  /** GET /api/resources */
   getResources(): Observable<readonly Resource[]> {
     return of(this.resources).pipe(delay(MOCK_LATENCY_MS));
   }
 
-  /** Synchronous lookup used internally by other services. */
+  /** GET /api/resources/:id (synchronous here, as the catalogue is fixed). */
   findById(id: string): Resource | undefined {
     return this.resources.find((resource) => resource.id === id);
   }

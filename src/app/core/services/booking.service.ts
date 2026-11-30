@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, defer, delay, map, Observable, of } from 'rxjs';
 import { DEMO_BOOKINGS } from '../demo-data/demo-bookings';
-import { Booking } from '../models/booking';
+import { Booking, BookingStatus } from '../models/booking';
 import { Resource } from '../models/resource';
 import { SessionService } from '../session/session.service';
 import {
@@ -28,6 +28,12 @@ export interface CreateBookingRequest {
   readonly notes?: string;
 }
 
+/** Optional filters of GET /api/bookings. */
+export interface BookingFilters {
+  readonly userId?: string;
+  readonly status?: BookingStatus;
+}
+
 const STORAGE_KEY = 'bookings';
 
 /** Stops the current operation; `defer` turns it into an Observable error. */
@@ -43,7 +49,8 @@ function ensureValid(error: string | null): void {
 }
 
 /**
- * Bookings state + use cases, acting as a mock backend:
+ * Bookings state + use cases, acting as a mock backend. Each public method corresponds to an
+ * endpoint of the API the app would use with a real backend (see the README):
  * - State lives in a BehaviorSubject, so subscribers get live updates after every change.
  * - Every change is saved to localStorage; demo data is loaded when storage is empty.
  * - Operations are lazy Observables (like HttpClient): validation runs on subscribe and
@@ -60,19 +67,28 @@ export class BookingService {
     this.storage.get<Booking[]>(STORAGE_KEY) ?? DEMO_BOOKINGS,
   );
 
-  readonly bookings$ = this.bookingsSubject.asObservable();
+  private readonly bookings$ = this.bookingsSubject.asObservable();
 
   // -------------------------------------------------------------------------
   // Queries
   // -------------------------------------------------------------------------
 
-  getBookingsByUser(userId: string): Observable<readonly Booking[]> {
-    return this.bookings$.pipe(map((bookings) => bookings.filter((b) => b.userId === userId)));
+  /** GET /api/bookings?userId=&status= — live list, re-emits after every change. */
+  getBookings(filters: BookingFilters = {}): Observable<readonly Booking[]> {
+    return this.bookings$.pipe(
+      map((bookings) =>
+        bookings.filter(
+          (b) =>
+            (!filters.userId || b.userId === filters.userId) &&
+            (!filters.status || b.status === filters.status),
+        ),
+      ),
+    );
   }
 
-  /** Pending requests a manager can still review (not started yet), soonest first. */
+  /** GET /api/bookings?status=PENDING, keeping only requests that haven't started (soonest first). */
   getReviewableRequests(): Observable<readonly Booking[]> {
-    return combineLatest([this.bookings$, this.clock.changes$]).pipe(
+    return combineLatest([this.getBookings({ status: 'PENDING' }), this.clock.changes$]).pipe(
       map(([bookings]) =>
         bookings
           .filter((booking) => isReviewable(booking, this.clock.now()))
@@ -85,7 +101,7 @@ export class BookingService {
   // Commands
   // -------------------------------------------------------------------------
 
-  /** Employees create PENDING requests; managers book directly (APPROVED). */
+  /** POST /api/bookings — employees create PENDING requests; managers book directly (APPROVED). */
   createBooking(request: CreateBookingRequest): Observable<Booking> {
     return this.execute(() => {
       const resource = this.getResource(request.resourceId);
@@ -117,7 +133,7 @@ export class BookingService {
     });
   }
 
-  /** Re-checks availability against the APPROVED bookings before approving. */
+  /** POST /api/bookings/:id/approve — re-checks availability against APPROVED bookings. */
   approveBooking(bookingId: string): Observable<Booking> {
     return this.execute(() => {
       const booking = this.getPendingBookingToReview(bookingId);
@@ -133,6 +149,7 @@ export class BookingService {
     });
   }
 
+  /** POST /api/bookings/:id/reject */
   rejectBooking(bookingId: string): Observable<Booking> {
     return this.execute(() => {
       const booking = this.getPendingBookingToReview(bookingId);
@@ -140,6 +157,7 @@ export class BookingService {
     });
   }
 
+  /** POST /api/bookings/:id/cancel — status becomes CANCELLED (the booking is kept). */
   cancelBooking(bookingId: string): Observable<Booking> {
     return this.execute(() => {
       const booking = this.getOwnBooking(bookingId);
@@ -150,6 +168,7 @@ export class BookingService {
     });
   }
 
+  /** POST /api/bookings/:id/transfer with { userId } — only the owner changes. */
   transferBooking(bookingId: string, targetUserId: string): Observable<Booking> {
     return this.execute(() => {
       const booking = this.getOwnBooking(bookingId);

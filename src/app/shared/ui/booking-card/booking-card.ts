@@ -26,8 +26,6 @@ export class BookingCard {
   readonly quantity = input<string | null>(null);
   /** Name of the person who made the booking (shown to managers). */
   readonly requester = input<string | null>(null);
-  /** The booking has already finished. */
-  readonly past = input(false);
 
   protected readonly typeLabels = RESOURCE_TYPE_LABELS;
   protected readonly isPending = computed(() => this.booking().status === 'PENDING');

@@ -26,9 +26,9 @@ export class AvailabilityService {
   private readonly resources = inject(ResourceService);
   private readonly clock = inject(ClockService);
 
-  /** `undefined` if the resource doesn't exist. */
+  /** GET /api/resources/:id/availability?date=YYYY-MM-DD — `undefined` if the resource doesn't exist. */
   getAvailability(resourceId: string, date: Date): Observable<Availability | undefined> {
-    return combineLatest([this.bookingService.bookings$, this.clock.changes$]).pipe(
+    return combineLatest([this.bookingService.getBookings(), this.clock.changes$]).pipe(
       map(([bookings]) => {
         const resource = this.resources.findById(resourceId);
         return resource && this.calculate(resource, bookings, date, this.clock.now());

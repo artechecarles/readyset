@@ -51,7 +51,7 @@ npm run build    # Build de producció a dist/readyset
 | Tipus | Com es reserva | Atributs |
 |---|---|---|
 | Sala de reunions | Per hores dins d’un dia (08:00–20:00) | Capacitat, aforament compartit o exclusiu, ubicació |
-| Vehicle | Per dies complets | Marca, model, matrícula, places, combustible, canvi |
+| Vehicle | Per dies complets | Matrícula, canvi (manual o automàtic) |
 | Equipament | Per hores, per dies o totes dues opcions (`bookingMode`) | Categoria, unitats totals, ubicació |
 
 ### Crear reserves
@@ -63,7 +63,7 @@ npm run build    # Build de producció a dist/readyset
 
 ### Les meves reserves
 
-- Reserves de l’usuari actiu, agrupades en **properes** (de la més propera a la més llunyana) i **anteriors**.
+- Reserves en curs i properes de l’usuari actiu, de la més propera a la més llunyana. Les que ja han finalitzat no es mostren.
 - Filtre per estat (pendents, aprovades, rebutjades, cancel·lades) i cerca per recurs.
 - **Cancel·lar o retirar** una reserva, amb confirmació, segons la política del recurs.
 - **Transferir** una reserva aprovada a un altre usuari, amb confirmació. Només canvia el titular; la resta de dades es conserva.
@@ -99,10 +99,10 @@ No hi ha inici de sessió. L’usuari actiu es canvia des de la capçalera:
 
 | Usuari | Rol |
 |---|---|
-| Laia Puig | Treballador (usuari per defecte) |
-| Jordi Vidal | Treballador |
-| Núria Ferrer | Treballador |
-| Marc Soler | Responsable |
+| Treballador 1 | Treballador (usuari per defecte) |
+| Treballador 2 | Treballador |
+| Treballador 3 | Treballador |
+| Responsable 1 | Responsable |
 
 - El selector **Treballador / Responsable** canvia el rol.
 - Amb el rol Treballador apareix un desplegable per triar entre els tres treballadors.
@@ -154,6 +154,26 @@ src/app/
 ```
 
 **Flux de dades:** els components mostren dades i recullen accions → els serveis apliquen les regles i actualitzen l’estat → els components es tornen a pintar automàticament.
+
+## API (backend simulat)
+
+No hi ha servidor: els serveis fan de backend simulat. Cada mètode públic correspon a un endpoint de l’API que l’aplicació faria servir amb un backend real, de manera que canviar a una API només afectaria els serveis.
+
+| Mètode | Endpoint | Funcionalitat | Servei |
+|---|---|---|---|
+| GET | `/api/resources` | Llistar recursos | `ResourceService.getResources()` |
+| GET | `/api/resources/:id` | Detall d’un recurs | `ResourceService.findById(id)` |
+| GET | `/api/resources/:id/availability?date=2026-12-12` | Disponibilitat d’un dia | `AvailabilityService.getAvailability(id, date)` |
+| GET | `/api/bookings?userId=…&status=…` | Llistar reserves (filtres opcionals) | `BookingService.getBookings(filtres)` |
+| POST | `/api/bookings` | Crear reserva | `BookingService.createBooking(peticio)` |
+| POST | `/api/bookings/:id/approve` | Aprovar | `BookingService.approveBooking(id)` |
+| POST | `/api/bookings/:id/reject` | Rebutjar | `BookingService.rejectBooking(id)` |
+| POST | `/api/bookings/:id/cancel` | Cancel·lar (la reserva es conserva amb estat CANCEL·LADA) | `BookingService.cancelBooking(id)` |
+| POST | `/api/bookings/:id/transfer` | Transferir, amb `{ userId }` | `BookingService.transferBooking(id, userId)` |
+
+Notes:
+- La disponibilitat d’un dia ja inclou totes les franges horàries amb la capacitat lliure; la comprovació d’un interval concret la fa `POST /api/bookings` en crear la reserva.
+- L’usuari que fa cada petició (i el seu rol) vindria de l’autenticació; en aquesta demo el proporciona `SessionService`.
 
 ## Decisions tècniques
 

@@ -40,8 +40,6 @@ interface MyBookingItem {
   readonly resource: Resource;
   readonly when: string;
   readonly quantity: string | null;
-  /** The booking hasn't finished yet. */
-  readonly isUpcoming: boolean;
   /** PENDING or APPROVED: the only statuses with actions. */
   readonly isActive: boolean;
   /** Why it can't be cancelled (from the business rules), or null if it can. */
@@ -94,7 +92,7 @@ export class MyBookingsPage {
   private readonly items = toSignal(
     toObservable(this.session.currentUser).pipe(
       switchMap((user) =>
-        combineLatest([this.bookingService.getBookingsByUser(user.id), this.clock.changes$]),
+        combineLatest([this.bookingService.getBookings({ userId: user.id }), this.clock.changes$]),
       ),
       map(([bookings]) => this.toItems(bookings)),
     ),
@@ -123,19 +121,11 @@ export class MyBookingsPage {
     );
   });
 
-  /** Upcoming first, soonest at the top. */
-  protected readonly upcoming = computed(() =>
-    this.filtered()
-      .filter((item) => item.isUpcoming)
-      .sort((a, b) => a.booking.startAt.localeCompare(b.booking.startAt)),
+  /** Soonest first. */
+  protected readonly sorted = computed(() =>
+    [...this.filtered()].sort((a, b) => a.booking.startAt.localeCompare(b.booking.startAt)),
   );
 
-  /** Past bookings afterwards, most recent first. */
-  protected readonly past = computed(() =>
-    this.filtered()
-      .filter((item) => !item.isUpcoming)
-      .sort((a, b) => b.booking.startAt.localeCompare(a.booking.startAt)),
-  );
 
   /** Pending requests are "withdrawn", approved bookings are "cancelled". */
   protected actionLabel(item: MyBookingItem): string {
@@ -199,7 +189,8 @@ export class MyBookingsPage {
     const now = this.clock.now();
     return bookings.flatMap((booking) => {
       const resource = this.resourceService.findById(booking.resourceId);
-      if (!resource) {
+      // Finished bookings are not shown: only current and upcoming ones matter here.
+      if (!resource || new Date(booking.endAt) <= now) {
         return [];
       }
       const isActive = booking.status === 'PENDING' || booking.status === 'APPROVED';
@@ -209,7 +200,6 @@ export class MyBookingsPage {
         when: formatBookingTime(booking, this.locale),
         quantity:
           getCapacity(resource) > 1 ? getCapacityUnit(resource, booking.quantity) : null,
-        isUpcoming: new Date(booking.endAt) > now,
         isActive,
         // Same rule BookingService applies when cancelling: the UI only reflects it.
         cancelBlockedReason: isActive ? validateCancellation(booking, resource, now) : null,

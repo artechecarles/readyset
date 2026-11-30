@@ -74,7 +74,7 @@ export class ApprovalsPage {
 
   /** Reviewable requests, soonest first. Recalculated when bookings or the simulated date change. */
   private readonly items = toSignal(
-    combineLatest([this.bookingService.bookings$, this.clock.changes$]).pipe(
+    combineLatest([this.bookingService.getBookings(), this.clock.changes$]).pipe(
       map(([bookings]) => this.toItems(bookings)),
     ),
     { initialValue: [] },

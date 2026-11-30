@@ -1,7 +1,7 @@
 @if (!hasBookings()) {
   <app-empty-state
     icon="calendar-check"
-    title="Encara no tens reserves"
+    title="No tens reserves properes"
     description="Quan reservis un recurs, el podràs consultar i gestionar des d’aquí."
   >
     <a class="link-button" [routerLink]="resourcesPath">Explora els recursos</a>
@@ -36,32 +36,14 @@
     </div>
   </div>
 
-  @if (upcoming().length || past().length) {
-    @if (upcoming().length) {
-      <section class="group">
-        <h2 class="group__title">Properes <span class="tabular">{{ upcoming().length }}</span></h2>
-        <ul class="list">
-          @for (item of upcoming(); track item.booking.id) {
-            <li>
-              <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
-            </li>
-          }
-        </ul>
-      </section>
-    }
-
-    @if (past().length) {
-      <section class="group">
-        <h2 class="group__title">Anteriors <span class="tabular">{{ past().length }}</span></h2>
-        <ul class="list">
-          @for (item of past(); track item.booking.id) {
-            <li>
-              <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
-            </li>
-          }
-        </ul>
-      </section>
-    }
+  @if (sorted().length) {
+    <ul class="list">
+      @for (item of sorted(); track item.booking.id) {
+        <li>
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
+        </li>
+      }
+    </ul>
   } @else {
     <app-empty-state
       icon="search"
@@ -79,7 +61,6 @@
     [resource]="item.resource"
     [when]="item.when"
     [quantity]="item.quantity"
-    [past]="!item.isUpcoming"
   >
     @if (item.isActive) {
       @if (confirmingId() === item.booking.id) {

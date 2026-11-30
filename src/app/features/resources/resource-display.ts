@@ -1,6 +1,5 @@
 import {
   BOOKING_MODE_LABELS,
-  FUEL_TYPE_LABELS,
   Resource,
   ResourceType,
   TRANSMISSION_LABELS,
@@ -47,9 +46,8 @@ export function getResourceHighlights(resource: Resource): string[] {
       ];
     case 'VEHICLE':
       return [
-        plural(resource.seats, 'plaça', 'places'),
-        FUEL_TYPE_LABELS[resource.fuelType],
-        TRANSMISSION_LABELS[resource.transmission],
+        `Canvi ${TRANSMISSION_LABELS[resource.transmission].toLowerCase()}`,
+        'Per dies complets',
       ];
     case 'EQUIPMENT':
       return [
@@ -77,11 +75,7 @@ export function getResourceDetails(resource: Resource): ResourceDetail[] {
       ];
     case 'VEHICLE':
       return [
-        { label: 'Marca', value: resource.brand },
-        { label: 'Model', value: resource.model },
         { label: 'Matrícula', value: resource.registration },
-        { label: 'Places', value: String(resource.seats) },
-        { label: 'Combustible', value: FUEL_TYPE_LABELS[resource.fuelType] },
         { label: 'Canvi', value: TRANSMISSION_LABELS[resource.transmission] },
         { label: 'Modalitat de reserva', value: 'Per dies complets' },
       ];
