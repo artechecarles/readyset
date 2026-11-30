@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** SVG path data (24×24 viewBox, stroke-based) for the icons used across the app. */
+/** SVG path data (24×24 viewBox, stroke-based) for the icons used across the app.
+ * Based on Lucide icons (https://lucide.dev), ISC License. */
 const ICON_PATHS = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
   'calendar-check':

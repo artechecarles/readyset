@@ -16,6 +16,7 @@ Cada navegador té les seves pròpies dades. Si s’hi torna un altre dia, conv�
 - **RxJS** per simular la comunicació amb un backend.
 - **TypeScript** en mode estricte.
 - **CSS** propi amb variables de disseny, sense frameworks. Tipografia IBM Plex (Google Fonts).
+- Icones SVG pròpies basades en [Lucide](https://lucide.dev) (llicència ISC).
 
 No s’utilitza cap llibreria addicional a les que genera Angular CLI.
 
@@ -125,6 +126,8 @@ La data simulada no es desa: en recarregar la pàgina es torna a l’hora real.
   - Aula Delta: una sol·licitud de 8 places quan en queden 6, que **supera la capacitat**.
   - Espai Mediterrani i el projector: ocupació parcial amb reserves aprovades i pendents alhora.
 
+Alguns d’aquests casos són d’avui al matí (per exemple, Sala Montseny de 10:00 a 12:00). Com que Aprovacions no mostra les sol·licituds que ja han començat, per ensenyar-los convé posar el **rellotge simulat** a primera hora del dia (per exemple, a les 07:00).
+
 ---
 
 ## Arquitectura
@@ -181,7 +184,7 @@ Notes:
 2. **Tota reserva és un interval `[startAt, endAt)`** amb dates ISO; el final no s’inclou. Les reserves de dia complet van de les 00:00 del primer dia a les 00:00 del dia següent a l’últim. Així el càlcul de solapaments és el mateix per a tots els tipus, i una reserva de 9 a 11 no xoca amb una d’11 a 13.
 3. **`quantity` sempre informada**, amb valor 1 en els recursos exclusius. L’aforament compartit, les unitats d’equipament i els recursos exclusius es resolen amb la mateixa operació: sumar les quantitats que se solapen i comparar-les amb la capacitat.
 4. **Regles de negoci centralitzades** en funcions pures (`booking-rules.ts`). `BookingService` les aplica sempre abans de modificar dades, i la interfície les reutilitza per mostrar avisos i habilitar o deshabilitar accions. Cap regla està duplicada.
-5. **Backend simulat amb RxJS.** L’estat de les reserves viu en un `BehaviorSubject` que es desa a `localStorage`. Les operacions són Observables diferits amb una latència simulada de 300 ms i errors amb missatges en català, com faria un `HttpClient`. Canviar a una API real només afectaria `BookingService`.
+5. **Backend simulat amb RxJS.** L’estat de les reserves viu en un `BehaviorSubject` que es desa a `localStorage`. Les operacions són Observables diferits amb una latència simulada de 300 ms i errors amb missatges en català, com faria un `HttpClient`. Canviar a una API real només afectaria els serveis (vegeu «API (backend simulat)»).
 6. **Signals a la interfície** per a filtres, selecció i estat dels formularis, amb `toSignal` com a pont des de RxJS. Components *standalone* amb `OnPush` i les API `input()` / `output()`.
 7. **Un únic rellotge** (`ClockService`). Cap regla utilitza `new Date()` directament, cosa que permet simular el pas del temps i que tot es recalculi en canviar-lo.
 
