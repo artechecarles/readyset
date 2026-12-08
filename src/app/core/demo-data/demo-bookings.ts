@@ -41,6 +41,7 @@ function booking(
 
 // ---------------------------------------------------------------------------
 // Users: user-1, user-2, user-3 = Treballador 1, 2, 3 (employees) · user-4 Responsable 1 (manager)
+// Treballador 2 and 3 start with no bookings, so they can be tested from scratch.
 //
 // Capacity rule: only APPROVED bookings consume capacity, so approved bookings never
 // exceed it. PENDING bookings are shown as requests but don't block; they may overlap
@@ -50,56 +51,35 @@ function booking(
 
 export const DEMO_BOOKINGS: readonly Booking[] = [
   // --- Sala Montseny (8 people, exclusive) ---------------------------------
-  // Today: busy 9-11 (approved); 15-17 has a pending request; free the rest of the day.
-  // booking-26 overlaps the approved 9-11 booking → it cannot be approved.
+  // Today: busy 9-11 (approved); free the rest of the day.
   booking('booking-1', 'room-1', 'user-1', hours(0, 9, 11), 'APPROVED'),
-  booking('booking-2', 'room-1', 'user-2', hours(0, 15, 17), 'PENDING'),
-  booking('booking-26', 'room-1', 'user-3', hours(0, 10, 12), 'PENDING'),
-  booking('booking-3', 'room-1', 'user-3', hours(1, 10, 12), 'APPROVED'),
-  booking('booking-4', 'room-1', 'user-2', hours(2, 9, 10), 'REJECTED'),
 
   // --- Sala Pirineu (12 people, exclusive) ---------------------------------
   booking('booking-5', 'room-2', 'user-4', hours(1, 9, 10), 'APPROVED'),
-  booking('booking-6', 'room-2', 'user-3', hours(0, 16, 17), 'CANCELLED'),
   booking('booking-7', 'room-2', 'user-1', hours(-2, 11, 12), 'APPROVED'), // past booking
 
   // --- Espai Mediterrani (20 people, shared capacity) -----------------------
   // Today (approved): 9-13 → 8 taken · 13-17 → 4 taken.
-  // Pending 11-14 for 6 people fits (approved peak 8 → 14 of 20) → it can be approved.
   booking('booking-8', 'room-3', 'user-1', hours(0, 9, 13), 'APPROVED', 8),
-  booking('booking-9', 'room-3', 'user-2', hours(0, 11, 14), 'PENDING', 6),
   booking('booking-10', 'room-3', 'user-4', hours(0, 13, 17), 'APPROVED', 4),
 
-  // --- Auditori (60 people, exclusive) -------------------------------------
-  booking('booking-11', 'room-4', 'user-3', hours(3, 10, 13), 'PENDING'),
-
   // --- Aula Delta (16 people, shared capacity) ------------------------------
-  // Tomorrow 15-18: 10 approved → 6 seats left.
-  // Pending 16-18 for 8 people exceeds the remaining 6 → it cannot be approved.
-  booking('booking-12', 'room-5', 'user-2', hours(1, 15, 18), 'APPROVED', 10),
+  // Tomorrow 16-18: pending request for 8 people, it fits → it can be approved.
   booking('booking-13', 'room-5', 'user-1', hours(1, 16, 18), 'PENDING', 8),
 
   // --- Vehicles (full days) ------------------------------------------------
   booking('booking-14', 'vehicle-1', 'user-1', days(1), 'APPROVED'),
-  booking('booking-15', 'vehicle-1', 'user-2', days(3, 2), 'PENDING'),
   booking('booking-16', 'vehicle-2', 'user-4', days(0), 'APPROVED'),
-  booking('booking-17', 'vehicle-3', 'user-3', days(2), 'PENDING'),
   booking('booking-18', 'vehicle-4', 'user-1', days(1), 'CANCELLED'),
 
   // --- Projector portàtil (3 units, hourly or daily) ------------------------
-  // Today 10-12: 2 of 3 units approved. Pending 11-13 for 1 unit fits → it can be approved.
+  // Today 10-12: 2 of 3 units approved.
   booking('booking-19', 'equipment-1', 'user-1', hours(0, 10, 12), 'APPROVED', 2),
-  booking('booking-20', 'equipment-1', 'user-3', hours(0, 11, 13), 'PENDING', 1),
-  booking('booking-21', 'equipment-1', 'user-2', days(2), 'APPROVED', 1),
 
   // --- Portàtil de préstec (5 units, daily) ---------------------------------
-  // Tomorrow: 3 of 5 units approved. Pending for 2 units fits exactly → it can be approved.
-  booking('booking-22', 'equipment-2', 'user-2', days(1, 2), 'APPROVED', 3),
+  // Tomorrow: pending request for 2 units, it fits → it can be approved.
   booking('booking-23', 'equipment-2', 'user-1', days(1), 'PENDING', 2),
 
   // --- Càmera de vídeo (1 unit) --------------------------------------------
   booking('booking-24', 'equipment-3', 'user-4', days(2), 'APPROVED'),
-
-  // --- Kit de videoconferència (2 units, hourly) ----------------------------
-  booking('booking-25', 'equipment-4', 'user-2', hours(1, 9, 11), 'PENDING'),
 ];
